@@ -1,28 +1,80 @@
 import requests
 import random
 import time
-import threading
 import datetime
-import uuid  # Thêm thư viện tạo mã định danh ngẫu nhiên
+import uuid
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from flask import Flask
 
-# Mày tự copy URL trong tab "Headers -> Request URL" dán vào đây nhé
-API_URL = "https://weluvunited.com/api/actions"
+# ================= CẤU HÌNH API =================
+URL_TRACK_CLICK = "https://weluvunited.com/api/track-click"
+URL_ACTIONS = "https://weluvunited.com/api/actions"
+URL_TRACK_REF = "https://weluvunited.com/api/track-ref"
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
     "Accept": "application/json, text/plain, */*",
     "Content-Type": "application/json",
     "Origin": "https://weluvunited.com",
-    "Referer": "https://weluvunited.com/glazers-out?ref=trongtai"
+    "Referer": "https://weluvunited.com/ads?ref=trongtai&lang=vi"
 }
+
+# Biến đếm toàn cục và Khóa bảo vệ đa luồng
+total_clicks = 0
+counter_lock = threading.Lock()
 
 app = Flask(__name__)
 
 
 @app.route('/')
 def keep_alive():
-    return "Bot API đang chạy!"
+    return f"Cỗ máy API Combo đang chạy! Tổng lượt vã: {total_clicks}"
+
+
+def perform_api_combo():
+    global total_clicks
+
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    fake_token = uuid.uuid4().hex
+
+    try:
+        # Bước 1
+        payload_1 = {"eventKey": "btn_yes_i_will", "ref": "trongtai"}
+        session.post(URL_TRACK_CLICK, json=payload_1, timeout=10)
+
+        # Bước 2
+        payload_2 = {
+            "visitorToken": fake_token,
+            "actionNumber": 2,
+            "choice": "yes"
+        }
+        res_action = session.post(URL_ACTIONS, json=payload_2, timeout=10)
+
+        # Bước 3
+        payload_3 = {"ref": "trongtai", "event": "yes"}
+        session.post(URL_TRACK_REF, json=payload_3, timeout=10)
+
+        # Nếu bắn thành công, khóa biến đếm lại, cộng 1, in ra, rồi mở khóa
+        if res_action.status_code in [200, 201]:
+            with counter_lock:
+                total_clicks += 1
+                current_total = total_clicks
+
+            print(f"[+] Húp 1 Combo! (Token: {fake_token[:6]}...) | TỔNG ĐÃ CÀY: {current_total} LƯỢT")
+
+    except Exception as e:
+        pass
+
+
+def spam_burst():
+    burst_size = random.randint(1, 5)
+    print(f"\n🚀 Khai hỏa: Bắn {burst_size} combo requests cùng lúc...")
+
+    with ThreadPoolExecutor(max_workers=burst_size) as executor:
+        for _ in range(burst_size):
+            executor.submit(perform_api_combo)
 
 
 def get_dynamic_delay():
@@ -31,52 +83,25 @@ def get_dynamic_delay():
     hour = vn_time.hour
 
     if 0 <= hour < 6:
-        # Đêm khuya: Chờ ngẫu nhiên từ 2 phút đến 8 phút
-        return random.uniform(120, 480)
-    elif 11 <= hour < 14 or 19 <= hour < 24:
-        # Giờ cao điểm (Trưa & Tối): Spam nhịp độ khó đoán, từ 30 giây đến 3 phút
-        return random.uniform(30, 180)
+        return random.uniform(1800, 3000)
+    elif (6 <= hour < 11) or (14 <= hour < 19):
+        return random.uniform(300, 700)
+    elif 11 <= hour < 14:
+        return random.uniform(120, 360)
     else:
-        # Các giờ bình thường: Lướt rải rác từ 1 phút đến 5 phút
-        return random.uniform(60, 300)
-
-
-def perform_api_call():
-    try:
-        # Tự động sinh chuỗi mã hóa 32 ký tự giống hệt định dạng của web
-        fake_token = uuid.uuid4().hex
-
-        # Nhét token ảo, actionNumber 2 và choice "yes" vào cấu trúc Payload
-        PAYLOAD = {
-            "visitorToken": fake_token,
-            "actionNumber": 2,
-            "choice": "yes"
-        }
-
-        response = requests.post(API_URL, json=PAYLOAD, headers=HEADERS, timeout=10)
-
-        if response.status_code in [200, 201]:
-            print(f"[+] Thành công! (Fake Token: {fake_token[:8]}...)")
-        else:
-            print(f"[-] Lỗi {response.status_code}: {response.text}")
-
-    except requests.exceptions.RequestException as e:
-        print(f"[-] Lỗi mạng: {e}")
+        return random.uniform(180, 480)
 
 
 def run_bot_forever():
-    print("🚀 Worker API-Request (RAM 0MB) Khởi động...")
-    count = 1
+    print("🔥 HỆ THỐNG ĐUA TOP CHÍNH THỨC KÍCH HOẠT 🔥")
     while True:
-        print(f"\n--- Lượt {count} ---")
-        perform_api_call()
+        spam_burst()
 
-        count += 1
-        delay = random.uniform(3, 5)
+        delay = get_dynamic_delay()
 
         utc_now = datetime.datetime.now(datetime.timezone.utc)
         vn_time = utc_now + datetime.timedelta(hours=7)
-        print(f"[*] [Khung giờ: {vn_time.strftime('%H:%M')}] Chờ {delay:.2f}s...")
+        print(f"[*] [Khung giờ: {vn_time.strftime('%H:%M')}] Chờ {delay:.1f}s cho đợt bắn tiếp theo.")
         time.sleep(delay)
 
 
