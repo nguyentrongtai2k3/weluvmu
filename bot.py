@@ -14,8 +14,8 @@ from selenium.webdriver.support import expected_conditions as EC
 TARGET_URL = "https://weluvunited.com/ads?ref=trongtai&lang=vi"
 BUTTON_ID = "btn-yes-i-will"
 LET_DO_IT_XPATH = "/html/body/div[2]/div/div/div[2]/button[2]"
-DONE_BTN_SELECTOR = "#actions div.mt-3.flex.items-center.gap-4.flex-wrap > button"
-FINAL_BTN_SELECTOR = "#actions div.fixed.inset-0 div.max-w-md > div > button"
+DONE_BTN_SELECTOR = "#actions > div > div.mb-4 > div > div:nth-child(2) > div > div.mt-3.flex.items-center.gap-3.flex-wrap > button:nth-child(1)"
+FINAL_BTN_SELECTOR = "#actions > div > div.mb-4 > div > div.fixed.inset-0.z-\[9999\].flex.items-center.justify-center.p-4 > div.relative.z-10.rounded-lg.border.border-border.shadow-2xl.max-w-md.w-full > div > button"
 
 # Khởi tạo Web Server giả
 app = Flask(__name__)
