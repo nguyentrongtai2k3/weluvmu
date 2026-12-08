@@ -83,13 +83,13 @@ def get_dynamic_delay():
     hour = vn_time.hour
 
     if 0 <= hour < 6:
-        return random.uniform(1800, 3000)
+        return random.uniform(1500, 2400)
     elif (6 <= hour < 11) or (14 <= hour < 19):
-        return random.uniform(300, 700)
+        return random.uniform(240, 450)
     elif 11 <= hour < 14:
-        return random.uniform(120, 360)
+        return random.uniform(100, 300)
     else:
-        return random.uniform(180, 480)
+        return random.uniform(120, 360)
 
 
 def run_bot_forever():
@@ -97,7 +97,7 @@ def run_bot_forever():
     while True:
         spam_burst()
 
-        delay = get_dynamic_delay()
+        delay = random.uniform(30, 360)
 
         utc_now = datetime.datetime.now(datetime.timezone.utc)
         vn_time = utc_now + datetime.timedelta(hours=7)
