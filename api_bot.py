@@ -97,7 +97,7 @@ def run_bot_forever():
     while True:
         spam_burst()
 
-        delay = random.uniform(30, 360)
+        delay = get_dynamic_delay()
 
         utc_now = datetime.datetime.now(datetime.timezone.utc)
         vn_time = utc_now + datetime.timedelta(hours=7)
