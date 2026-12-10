@@ -87,9 +87,9 @@ def get_dynamic_delay():
     elif (6 <= hour < 11) or (14 <= hour < 19):
         return random.uniform(240, 450)
     elif 11 <= hour < 14:
-        return random.uniform(100, 300)
+        return random.uniform(60, 300)
     else:
-        return random.uniform(120, 360)
+        return random.uniform(60, 360)
 
 
 def run_bot_forever():
