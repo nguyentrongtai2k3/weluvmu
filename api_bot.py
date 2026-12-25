@@ -83,13 +83,13 @@ def get_dynamic_delay():
     hour = vn_time.hour
 
     if 0 <= hour < 6:
-        return random.uniform(1500, 2400)
+        return random.uniform(900, 2400)
     elif (6 <= hour < 11) or (14 <= hour < 19):
-        return random.uniform(240, 450)
+        return random.uniform(120, 450)
     elif 11 <= hour < 14:
-        return random.uniform(60, 300)
+        return random.uniform(30, 300)
     else:
-        return random.uniform(60, 360)
+        return random.uniform(30, 360)
 
 
 def run_bot_forever():
