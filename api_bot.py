@@ -69,7 +69,7 @@ def perform_api_combo():
 
 
 def spam_burst():
-    burst_size = random.randint(1, 5)
+    burst_size = random.randint(1, 10)
     print(f"\n🚀 Khai hỏa: Bắn {burst_size} combo requests cùng lúc...")
 
     with ThreadPoolExecutor(max_workers=burst_size) as executor:
